@@ -14,5 +14,5 @@
     "composite": true,
     "jsx": "react-jsx"
   },
-  "include": ["globals.d.ts", "src"]
+  "include": ["src"]
 }

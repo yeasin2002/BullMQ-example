@@ -1,27 +1,36 @@
-import { sendError } from "@/helpers/response-handler";
-import { logError } from "@/lib/logger";
 import type { ErrorRequestHandler } from "express";
 
-export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
-	const status = err.status || err.statusCode || 500;
-	const message = err.message || "Internal Server Error";
+import { sendError } from "@/helpers/response-handler";
+import { logError } from "@/lib/logger";
 
-	// Log full error with stack and request info
-	logError("Unhandled Error", err, {
-		status,
-		route: req.originalUrl,
-		method: req.method,
+type HttpError = Error & {
+	details?: Array<{ path: string; message: string }>;
+	status?: number;
+	statusCode?: number;
+};
+
+export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
+	if (res.headersSent) {
+		return next(error);
+	}
+
+	const handledError = error as HttpError;
+	const status = handledError.statusCode ?? handledError.status ?? 500;
+	const message = handledError.message || "Internal Server Error";
+
+	logError("Unhandled API error", error, {
 		body: req.body,
+		method: req.method,
 		params: req.params,
 		query: req.query,
-		ip: req.ip,
-		userAgent: req.get("user-agent"),
+		route: req.originalUrl,
+		status,
 	});
 
-	// Return safe error to client
 	return sendError(
 		res,
 		status,
 		status === 500 ? "Internal Server Error" : message,
+		handledError.details,
 	);
 };

@@ -1,40 +1,28 @@
 {
-  "name": "job-sphere",
-  "main": "src/app.ts",
+  "name": "bullmq-email-example",
+  "main": "dist/app.mjs",
   "type": "module",
   "scripts": {
     "build": "tsdown",
+    "check": "oxlint .",
     "check-types": "tsc -b",
     "dev": "tsx watch src/app.ts",
-    "dev:b": "bun --hot src/app.ts",
-    "start": "node dist/app.js",
-    "compile": "bun build --compile --minify --sourcemap --bytecode ./src/app.ts --outfile server",
+    "dev:worker": "tsx watch src/queue/email.worker.ts",
+    "format": "biome format --write .",
     "prepare": "husky",
-    "check": "oxlint",
-    "ruler:apply": "pnpm dlx @intellectronica/ruler@latest apply --local-only",
-    "generate:module": "node script/generate-module.js",
-    "format": "biome format --write ./src"
+    "start": "node dist/app.mjs",
+    "start:worker": "node dist/queue/email.worker.mjs"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^8.5.0",
     "@react-email/render": "^2.0.4",
     "@scalar/express-api-reference": "^0.8.48",
-    "@types/jsonwebtoken": "^9.0.10",
-    "@types/morgan": "^1.9.10",
-    "bcryptjs": "^3.0.3",
     "bullmq": "^5.71.0",
-    "chalk": "^5.6.2",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
-    "express-serve-static-core": "^0.1.1",
-    "firebase-admin": "^13.7.0",
     "ioredis": "^5.10.1",
-    "jsonwebtoken": "^9.0.3",
-    "mongodb": "^6.21.0",
-    "mongoose": "^8.23.0",
     "morgan": "^1.10.1",
-    "multer": "^2.1.1",
     "nodemailer": "^7.0.13",
     "openapi3-ts": "^4.5.0",
     "react": "^19.2.4",
@@ -48,9 +36,11 @@
     "@biomejs/biome": "2.2.6",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@types/multer": "^2.1.0",
+    "@types/morgan": "^1.9.10",
     "@types/node": "^22.19.15",
     "@types/nodemailer": "^7.0.11",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
     "@types/swagger-ui-express": "^4.1.8",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
@@ -60,7 +50,7 @@
     "typescript": "^5.9.3"
   },
   "lint-staged": {
-    "**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,vue,astro,svelte}": "oxlint"
+    "**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": "oxlint"
   },
   "packageManager": "pnpm@10.18.3"
 }

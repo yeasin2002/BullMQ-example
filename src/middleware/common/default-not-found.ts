@@ -1,22 +1,21 @@
-import { logWarn } from "@/lib/logger";
 import type { NextFunction, Request, Response } from "express";
 
-export function notFoundHandler(
+import { sendError } from "@/helpers/response-handler";
+import { logWarn } from "@/lib/logger";
+
+export const notFoundHandler = (
 	req: Request,
 	res: Response,
 	_next: NextFunction,
-) {
-	// Log 404 errors
-	logWarn("Route Not Found", {
-		route: req.originalUrl,
+) => {
+	logWarn("Route not found", {
 		method: req.method,
-		ip: req.ip,
-		userAgent: req.get("user-agent"),
+		route: req.originalUrl,
 	});
 
-	res.status(404).json({
-		status: 404,
-		message: "Route not found",
-		data: null,
-	});
-}
+	return sendError(
+		res,
+		404,
+		`Route ${req.method} ${req.originalUrl} was not found`,
+	);
+};

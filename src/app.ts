@@ -1,65 +1,132 @@
 import { apiReference } from "@scalar/express-api-reference";
 import cors from "cors";
-import "dotenv/config";
-import express from "express";
+import express, { type Express } from "express";
 import morgan from "morgan";
+import { createServer, type Server } from "node:http";
+import { pathToFileURL } from "node:url";
 import swaggerUi from "swagger-ui-express";
 
-
-
-// common routes
-
-import { generateOpenAPIDocument } from "@/lib";
+import { apiRouter } from "@/api";
+import { getEnv } from "@/config/env";
+import { sendSuccess } from "@/helpers/response-handler";
+import { closeWelcomeEmailQueue, welcomeEmailQueue } from "@/queue/email.queue";
+import { logError, logInfo, morganStream } from "@/lib/logger";
+import { morganDevFormat } from "@/lib/morgan";
+import { generateOpenAPIDocument, registerCoreOpenApi } from "@/lib/openapi";
 import { errorHandler, notFoundHandler } from "@/middleware";
 
-import { getLocalIP } from "./lib/get-my-ip";
-import { morganDevFormat } from "./lib/morgan";
+export const createApp = (): Express => {
+	const env = getEnv();
 
-const app = express();
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+	registerCoreOpenApi();
 
-app.use("/uploads", express.static("uploads"));
-app.use(morgan(morganDevFormat));
+	const openApiDocument = generateOpenAPIDocument();
+	const app = express();
+	const corsOrigin =
+		env.CORS_ORIGIN === "*"
+			? "*"
+			: env.CORS_ORIGIN.split(",").map((origin) => origin.trim());
 
-app.use(
-  cors({
-    origin: ["http://localhost:5173", "http://localhost:5173", "*"],
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    credentials: true,
-  })
-);
+	app.use(express.json());
+	app.use(express.urlencoded({ extended: true }));
+	app.use(morgan(morganDevFormat, { stream: morganStream }));
+	app.use(
+		cors({
+			origin: corsOrigin,
+			methods: ["GET", "POST", "OPTIONS"],
+		}),
+	);
 
-app.get("/", (_req, res) => {
-  res.status(200).send("OK");
-});
+	app.get("/", (_req, res) => {
+		return sendSuccess(res, 200, "BullMQ email example is running", {
+			apiDocs: "/api-docs.json",
+			endpoint: "POST /api/emails/welcome",
+			scalar: "/scalar",
+			swagger: "/swagger",
+		});
+	});
 
-// OpenAPI documentation
-const openApiDocument = generateOpenAPIDocument();
-app.use("/swagger", swaggerUi.serve, swaggerUi.setup(openApiDocument));
-app.use(
-  "/scaler",
-  apiReference({
-    theme: "deepSpace",
-    content: openApiDocument,
-    favicon: "/uploads/logo.png",
-  })
-);
-app.get("/api-docs.json", (_req, res) => {
-  res.setHeader("Content-Type", "application/json");
-  res.send(openApiDocument);
-});
+	app.get("/health", async (_req, res, next) => {
+		try {
+			const queueCounts = await welcomeEmailQueue.getJobCounts(
+				"waiting",
+				"active",
+				"completed",
+				"failed",
+			);
 
-app.use(notFoundHandler);
-app.use(errorHandler);
+			return sendSuccess(res, 200, "Service is healthy", {
+				queue: queueCounts,
+				queueName: welcomeEmailQueue.name,
+				status: "ok",
+			});
+		} catch (error) {
+			return next(error);
+		}
+	});
 
-const port = process.env.PORT || 5000;
-app.listen(port, async () => {
-  // await connectDB();
+	app.use("/api", apiRouter);
+	app.use("/swagger", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+	app.use(
+		"/scalar",
+		apiReference({
+			theme: "deepSpace",
+			content: openApiDocument,
+		}),
+	);
+	app.get("/api-docs.json", (_req, res) => {
+		res.setHeader("Content-Type", "application/json");
+		res.send(openApiDocument);
+	});
 
-  console.log(`🚀 Server is running on port http://localhost:${port}`);
-  console.log(`✨ Server is running on port http://${getLocalIP()}:${port} \n`);
+	app.use(notFoundHandler);
+	app.use(errorHandler);
 
-  console.log(`✍️ Swagger doc: http://localhost:${port}/swagger`);
-  console.log(`📋 Scaler doc: http://localhost:${port}/scaler \n`);
-});
+	return app;
+};
+
+export const startServer = async (): Promise<Server> => {
+	const env = getEnv();
+	const app = createApp();
+	const server = createServer(app);
+
+	await new Promise<void>((resolve) => {
+		server.listen(env.PORT, () => {
+			logInfo("API server started", {
+				port: env.PORT,
+				apiBaseUrl: env.API_BASE_URL,
+				swaggerUrl: `${env.API_BASE_URL}/swagger`,
+				scalarUrl: `${env.API_BASE_URL}/scalar`,
+			});
+			resolve();
+		});
+	});
+
+	const shutdown = async (signal: string) => {
+		logInfo("Shutting down API server", { signal });
+		await new Promise<void>((resolve) => {
+			server.close(() => resolve());
+		});
+		await closeWelcomeEmailQueue();
+		process.exit(0);
+	};
+
+	for (const signal of ["SIGINT", "SIGTERM"]) {
+		process.once(signal, () => {
+			void shutdown(signal);
+		});
+	}
+
+	return server;
+};
+
+const isMainModule =
+	Boolean(process.argv[1]) &&
+	import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMainModule) {
+	startServer().catch((error) => {
+		logError("Unable to start API server", error);
+		process.exit(1);
+	});
+}
