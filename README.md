@@ -111,3 +111,8 @@ docker compose config
 - Duplicate emails in the same request are skipped before jobs are created.
 - Each queued email gets its own retry policy and backoff.
 - The worker rate limit is tuned for SMTP safety instead of maximum throughput.
+
+## Contributor Docs
+
+- See `CONTRIBUTING.md` for contribution rules and PR expectations.
+- See `DEVELOPMENT.md` for local setup and day-to-day workflow.
