@@ -38,12 +38,6 @@ This project serves as a reference implementation for building scalable Node.js 
 ```
 src/
 ├── api/                    # API modules (feature-based)
-│   └── {module}/
-│       ├── {module}.route.ts      # Express routes
-│       ├── {module}.validation.ts # Zod schemas
-│       ├── {module}.openapi.ts    # OpenAPI specs
-│       └── services/              # Business logic
-│           └── {module}.service.ts
 ├── app.ts                  # Application entry point
 ├── data/                   # Data access layer
 │   └── models/             # Mongoose models
