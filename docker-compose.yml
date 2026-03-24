@@ -16,15 +16,15 @@ services:
     env_file:
       - .env
     environment:
-      PORT: 4000
+      PORT: ${PORT:-5000}
       REDIS_URL: redis://redis:6379
-      API_BASE_URL: http://localhost:4000
+      API_BASE_URL: ${API_BASE_URL:-http://localhost:5000}
       SMTP_TRANSPORT: ${SMTP_TRANSPORT:-gmail}
     depends_on:
       redis:
         condition: service_healthy
     ports:
-      - "${API_PUBLISHED_PORT:-4000}:4000"
+      - "${API_PUBLISHED_PORT:-${PORT:-5000}}:${PORT:-5000}"
     restart: unless-stopped
 
   worker:
@@ -36,6 +36,8 @@ services:
     environment:
       REDIS_URL: redis://redis:6379
       SMTP_TRANSPORT: ${SMTP_TRANSPORT:-gmail}
+    healthcheck:
+      disable: true
     depends_on:
       redis:
         condition: service_healthy

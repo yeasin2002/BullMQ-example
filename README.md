@@ -93,7 +93,7 @@ docker compose up --build
 
 Services:
 
-- `api` on `http://localhost:4000`
+- `api` on `http://localhost:5000`
 - `worker` for background email jobs
 - `redis` on `localhost:6379`
 

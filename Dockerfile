@@ -23,10 +23,11 @@ ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN addgroup -S nodejs && adduser -S appuser -G nodejs
 WORKDIR /app
+RUN mkdir -p /app/logs && chown -R appuser:nodejs /app/logs
 COPY --from=prod-deps --chown=appuser:nodejs /app/node_modules ./node_modules
 COPY --from=build --chown=appuser:nodejs /app/dist ./dist
 COPY --chown=appuser:nodejs package.json ./
 USER appuser
-EXPOSE 4000
-HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 CMD node -e "fetch('http://127.0.0.1:4000/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+EXPOSE 5000
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 CMD node -e "const port = process.env.PORT || '5000'; fetch(`http://127.0.0.1:${port}/health`).then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
 CMD ["node", "dist/app.mjs"]
