@@ -2,7 +2,16 @@
 
 # Product Overview
 
-A backend API service that demonstrates production-grade BullMQ queue system integration with React Email templates and Nodemailer for email processing.
+A backend API service that demonstrates production-grade BullMQ queue system integration with React Email templates and Nodemailer for email processing. This will be a example repository.
+
+This project demonstrates a **production-style background email system** using:
+
+- BullMQ → job queue
+- React Email → email template rendering
+- Nodemailer → email delivery
+- Gmail SMTP → free email sending (no credit card)
+
+The goal is to show how to **decouple email sending from your main API** and process it asynchronously using a worker.
 
 ## Key Features
 
@@ -131,9 +140,16 @@ pnpm ruler:apply      # Apply project structure rules
 
 ## Key Libraries
 
-- **API Documentation**: @scalar/express-api-reference, swagger-ui-express
-- **Validation**: @asteasolutions/zod-to-openapi
-- **File Upload**: multer
-- **Logging**: winston with daily rotate
-- **CORS**: cors middleware
-- **Environment**: dotenv
+| Purpose                        | Package Name        |
+| ------------------------------ | ------------------- |
+| Queue system                   | bullmq              |
+| Redis client (peer dep)        | ioredis             |
+| Email sending                  | nodemailer          |
+| React Email renderer           | @react-email/render |
+| React (required for templates) | react               |
+| React DOM (required)           | react-dom           |
+| Container           | Docker           |
+
+## Available Skills
+
+Skills are available in `.agents/skills/` directory, and get all available skills list and metadata from `./skills-lock.json`
