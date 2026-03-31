@@ -17,7 +17,7 @@
     "@asteasolutions/zod-to-openapi": "^8.5.0",
     "@react-email/render": "^2.0.4",
     "@scalar/express-api-reference": "^0.8.48",
-    "bullmq": "^5.71.0",
+    "bullmq": "^5.71.1",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
