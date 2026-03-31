@@ -15,8 +15,8 @@ importers:
         specifier: ^2.0.4
         version: 2.0.4(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@scalar/express-api-reference':
-        specifier: ^0.8.48
-        version: 0.8.48
+        specifier: ^0.9.5
+        version: 0.9.5
       bullmq:
         specifier: ^5.71.0
         version: 5.71.0
@@ -630,21 +630,21 @@ packages:
   '@rolldown/pluginutils@1.0.0-rc.9':
     resolution: {integrity: sha512-w6oiRWgEBl04QkFZgmW+jnU1EC9b57Oihi2ot3HNWIQRqgHp5PnYDia5iZ5FF7rpa4EQdiqMDXjlqKGXBhsoXw==}
 
-  '@scalar/core@0.3.45':
-    resolution: {integrity: sha512-f3jyzColUUcu3eYfjslgNjG2JABuFU8WR3P7a9GevMpisW3skWUqVVffyC1P4w4i9TVRk9FUjYEtGeP10Rw9lQ==}
-    engines: {node: '>=20'}
+  '@scalar/core@0.4.5':
+    resolution: {integrity: sha512-W+GN4oInzUWJzS2uwTQpRWl4uCOcnyXyu2zS05jApWUO5Pn7VSh9JSlqDz0nKVMaizWyjblJqocirlGo71pDPA==}
+    engines: {node: '>=22'}
 
-  '@scalar/express-api-reference@0.8.48':
-    resolution: {integrity: sha512-DtdWhpxSPYAEuWNa0BZ8uVgvmfXytD6jRRJUlFi9RBeVm2Gectbc5dDtHqekmllQ4iiwyvGm8RcEhY/TZm4KbA==}
-    engines: {node: '>=20'}
+  '@scalar/express-api-reference@0.9.5':
+    resolution: {integrity: sha512-onde+4F4lxIt2PoTKfYxScNiI+REfkjYKRkRsF1MvjGwOlLrYyX1n4711yf/ygy9U8wiNPtO1i4KraJDtCWgpw==}
+    engines: {node: '>=22'}
 
-  '@scalar/helpers@0.2.18':
-    resolution: {integrity: sha512-w1d4tpNEVZ293oB2BAgLrS0kVPUtG3eByNmOCJA5eK9vcT4D3cmsGtWjUaaqit0BQCsBFHK51rasGvSWnApYTw==}
-    engines: {node: '>=20'}
+  '@scalar/helpers@0.4.2':
+    resolution: {integrity: sha512-IrgrGVSahCfYDNWITazz4Q1BOndp5eEzlimRkfxiYn++KqeWyLfALyym1omqcdKGYtiSx1KIbKaUJL9vkjaN7w==}
+    engines: {node: '>=22'}
 
-  '@scalar/types@0.6.10':
-    resolution: {integrity: sha512-fZkelRwcEeAhsn4c0wjYXWrzSzLaEyfxTn/eazXJ4XfCIsgJTQyK0FD8mnOBZJ2vEIbtT2E1mBKnCbDxrJIlxA==}
-    engines: {node: '>=20'}
+  '@scalar/types@0.7.5':
+    resolution: {integrity: sha512-LUR/+nNpHfMbGCqTnrzyRlgRTC4FMyyqwCYCFYVs57gkEWzmXnrx+r3+igrWtuZoK/Hsr+ffFMzbBvmxnTFH7g==}
+    engines: {node: '>=22'}
 
   '@scarf/scarf@1.4.0':
     resolution: {integrity: sha512-xxeapPiUXdZAE3che6f3xogoJPeZgig6omHEy1rIY5WVsB3H2BHNnZH+gHG6x91SCWyQCzWGsuL2Hh3ClO5/qQ==}
@@ -1899,19 +1899,19 @@ snapshots:
 
   '@rolldown/pluginutils@1.0.0-rc.9': {}
 
-  '@scalar/core@0.3.45':
+  '@scalar/core@0.4.5':
     dependencies:
-      '@scalar/types': 0.6.10
+      '@scalar/types': 0.7.5
 
-  '@scalar/express-api-reference@0.8.48':
+  '@scalar/express-api-reference@0.9.5':
     dependencies:
-      '@scalar/core': 0.3.45
+      '@scalar/core': 0.4.5
 
-  '@scalar/helpers@0.2.18': {}
+  '@scalar/helpers@0.4.2': {}
 
-  '@scalar/types@0.6.10':
+  '@scalar/types@0.7.5':
     dependencies:
-      '@scalar/helpers': 0.2.18
+      '@scalar/helpers': 0.4.2
       nanoid: 5.1.7
       type-fest: 5.5.0
       zod: 4.3.6
